@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "00000000-0000-4000-8000-000000000001",
+  "observation_id": "00000000-0000-4000-8000-000000000101",
+  "occurrence_id": "00000000-0000-4000-8000-000000000201",
+  "correlation_id": "00000000-0000-4000-8000-000000000101",
+  "observed_at": "2000-01-01T00:00:01Z",
+  "platform": "windows",
+  "kind": "crash",
+  "confidence": "confirmed",
+  "application": "synthetic-crash-app",
+  "message": "Synthetic native crash",
+  "evidence": [
+    {
+      "source": "windows-crash-artifact",
+      "summary": "Synthetic native crash",
+      "artifact": "/synthetic-fixtures/crash-artifact.dmp",
+      "fields": {
+        "event": "synthetic-access-violation",
+        "private_home": "/synthetic-fixtures/crash-home"
+      }
+    }
+  ],
+  "status": "detected",
+  "normalized_failure": {
+    "code": "0xC0000005",
+    "faulting_module": "synthetic-crash-module.dll"
+  },
+  "launch_context": {
+    "executable": "/synthetic-fixtures/bin/synthetic-crash-app.exe",
+    "arguments": [
+      "--fixture=synthetic-launch-argument"
+    ],
+    "working_directory": "/synthetic-fixtures/crash-workdir"
+  }
+}

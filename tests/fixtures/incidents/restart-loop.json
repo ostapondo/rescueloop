@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "00000000-0000-4000-8000-000000000004",
+  "observed_at": "2000-01-01T00:00:04Z",
+  "platform": "macos",
+  "kind": "restart_loop",
+  "confidence": "confirmed",
+  "application": "synthetic-restart-worker",
+  "message": "Synthetic Docker container repeatedly exited",
+  "evidence": [
+    {
+      "source": "docker-events",
+      "summary": "Synthetic Docker container repeatedly exited",
+      "artifact": null,
+      "fields": {
+        "engine": "docker",
+        "container_id": "synthetic-restart-container",
+        "event": "die",
+        "exit_code": 1,
+        "oom_killed": false,
+        "restart_loop": true
+      }
+    }
+  ],
+  "status": "detected",
+  "normalized_failure": {
+    "code": "exit:1"
+  },
+  "occurrence_count": 3,
+  "first_observed_at": "2000-01-01T00:00:01Z",
+  "last_observed_at": "2000-01-01T00:00:04Z"
+}
