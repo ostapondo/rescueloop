@@ -782,9 +782,8 @@ fn camel_to_snake(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rescueloop_core::{Evidence, Incident, IncidentKind, LaunchContext};
+    use rescueloop_core::Incident;
     use rmcp::model::CallToolRequestParams;
-    use std::collections::BTreeMap;
     use tokio::io::duplex;
     use tokio_util::codec::Decoder;
 
@@ -947,31 +946,11 @@ mod tests {
         let state_root = test_root();
         let incident_dir = state_root.join("incidents");
         tokio::fs::create_dir_all(&incident_dir).await.unwrap();
-        let mut fields = BTreeMap::new();
-        fields.insert("private_home".into(), serde_json::json!("/Users/alice"));
-        fields.insert("exit_code".into(), serde_json::json!(1));
-        let mut incident = Incident::detected(
-            "test",
-            IncidentKind::Crash,
-            "failure",
-            Evidence {
-                source: "test".into(),
-                summary: "test evidence".into(),
-                artifact: Some(PathBuf::from("/Users/alice/private.crash")),
-                fields,
-            },
-        );
-        incident.launch_context = Some(LaunchContext {
-            executable: PathBuf::from("/Users/alice/bin/private-app"),
-            arguments: Some(vec!["--token=secret".into()]),
-            working_directory: Some(PathBuf::from("/Users/alice/private")),
-        });
-        tokio::fs::write(
-            incident_dir.join(format!("{}.json", incident.id)),
-            serde_json::to_vec(&incident).unwrap(),
-        )
-        .await
-        .unwrap();
+        let fixture = include_str!("../../../tests/fixtures/incidents/native-crash.json");
+        let incident: Incident = serde_json::from_str(fixture).unwrap();
+        tokio::fs::write(incident_dir.join(format!("{}.json", incident.id)), fixture)
+            .await
+            .unwrap();
         crate::timeline::ensure_initial(&incident_dir, &incident)
             .await
             .unwrap();
@@ -1012,10 +991,18 @@ mod tests {
                 .get("private_home")
                 .is_none()
         );
-        assert_eq!(detail["incident"]["launch_executable"], "private-app");
+        assert_eq!(detail["incident"]["kind"], "crash");
+        assert_eq!(
+            detail["incident"]["evidence"][0]["fields"]["event"],
+            "synthetic-access-violation"
+        );
+        assert_eq!(
+            detail["incident"]["launch_executable"],
+            "synthetic-crash-app.exe"
+        );
         let serialized = serde_json::to_string(&detail).unwrap();
-        assert!(!serialized.contains("--token=secret"));
-        assert!(!serialized.contains("/Users/alice/private"));
+        assert!(!serialized.contains("synthetic-launch-argument"));
+        assert!(!serialized.contains("/synthetic-fixtures/"));
         let timeline = client
             .call_tool(
                 CallToolRequestParams::new("get_incident_timeline").with_arguments(
@@ -1034,8 +1021,8 @@ mod tests {
         assert!(timeline_serialized.contains(&incident.observation_id().to_string()));
         assert!(timeline_serialized.contains(&incident.incident_id().to_string()));
         assert!(timeline_serialized.contains(&incident.occurrence_id().to_string()));
-        assert!(!timeline_serialized.contains("/Users/alice"));
-        assert!(!timeline_serialized.contains("secret"));
+        assert!(!timeline_serialized.contains("/synthetic-fixtures/"));
+        assert!(!timeline_serialized.contains("synthetic-launch-argument"));
         let health = client
             .call_tool(CallToolRequestParams::new("get_agent_health"))
             .await
@@ -1064,9 +1051,9 @@ mod tests {
         assert!(metrics["durations"]["analysis_duration"].is_object());
         for output in [&health, &sources, &metrics] {
             let serialized = serde_json::to_string(output).unwrap();
-            assert!(!serialized.contains("/Users/alice"));
-            assert!(!serialized.contains("--token=secret"));
-            assert!(!serialized.contains("private.crash"));
+            assert!(!serialized.contains("/synthetic-fixtures/"));
+            assert!(!serialized.contains("synthetic-launch-argument"));
+            assert!(!serialized.contains("crash-artifact.dmp"));
         }
         assert!(
             !state_root.join("index-v1.db").exists(),

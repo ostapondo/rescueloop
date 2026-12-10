@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "00000000-0000-4000-8000-000000000003",
+  "observed_at": "2000-01-01T00:00:03Z",
+  "platform": "macos",
+  "kind": "out_of_memory",
+  "confidence": "confirmed",
+  "application": "synthetic-memory-worker",
+  "message": "Synthetic Docker container exceeded its memory limit",
+  "evidence": [
+    {
+      "source": "docker-events",
+      "summary": "Synthetic Docker container exceeded its memory limit",
+      "artifact": null,
+      "fields": {
+        "engine": "docker",
+        "container_id": "synthetic-oom-container",
+        "event": "oom",
+        "exit_code": 137,
+        "oom_killed": true,
+        "restart_loop": false
+      }
+    }
+  ],
+  "status": "detected",
+  "normalized_failure": {
+    "code": "exit:137",
+    "resource_bucket": "memory"
+  }
+}

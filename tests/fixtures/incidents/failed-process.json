@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "00000000-0000-4000-8000-000000000002",
+  "observed_at": "2000-01-01T00:00:02Z",
+  "platform": "macos",
+  "kind": "abnormal_exit",
+  "confidence": "confirmed",
+  "application": "synthetic-worker",
+  "message": "Synthetic worker exited with an error",
+  "evidence": [
+    {
+      "source": "supervised",
+      "summary": "Synthetic worker exited with an error",
+      "artifact": null,
+      "fields": {
+        "exit_code": 2,
+        "diagnostic_output": [
+          "Synthetic worker could not load its example configuration."
+        ]
+      }
+    }
+  ],
+  "status": "detected",
+  "normalized_failure": {
+    "code": "exit:2"
+  }
+}

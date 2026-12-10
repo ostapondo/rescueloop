@@ -54,6 +54,18 @@ Self-health changes must keep `watch-health-v1.json` bounded, versioned, atomica
 free of paths, arguments, evidence, and secrets. `rescueloop doctor` is local-only; exposing health
 through MCP or a network metrics endpoint requires a separate compatibility and threat-model review.
 
+### Synthetic incidents
+
+Use the versioned JSON in `tests/fixtures/incidents/` for incident storage, UI, and
+redaction tests. The fixtures cover a native crash, a failed process, a Docker
+out-of-memory exit, and a restart loop. Load them as `rescueloop_core::Incident`
+values, or copy them into an isolated test incident directory using
+`<incident-id>.json` as the filename for store and MCP tests.
+
+The fixed IDs and timestamps, application names, paths, and arguments are made
+up. Some synthetic values are there to verify redaction. Keep real crash
+artifacts, process arguments, and machine data out of new fixtures.
+
 ### Windows
 
 The same `cargo` commands work on Windows (Rust toolchain via
